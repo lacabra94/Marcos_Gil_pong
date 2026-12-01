@@ -9,16 +9,52 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 15f; // velocidad
     public float topHeight; // altura por arriba
     public float botHeight; // altura por debajo
-    public bool useArrowKeys = false; 
+    public bool useArrowKeys = false;
+    public bool IA;
+    public GameObject ball;
+    public float IAfollowTolerance = 0.5f;
 
     void Update()
     {
-        MovePaddle();
+        if (IA == false)
+        {
+            MovePaddle();
+        }
+        else
+        {
+            MovePaddleIA();
+        }
+
 
     }
     void MovePaddle()
     {
         this.gameObject.transform.position = new Vector3(this.gameObject.transform.position.x, ConstraintPaddle(), this.gameObject.transform.position.z);
+    }
+    void MovePaddleIA()
+    {
+
+        int direccion = 0;
+        float diferencia = ball.transform.position.y - transform.position.y;
+
+        if (diferencia > IAfollowTolerance)
+        {
+            direccion = 1;
+        }
+        else if (diferencia < -IAfollowTolerance)
+        {
+            direccion = -1;
+        }
+        float nuevaY = transform.position.y + (direccion * moveSpeed / 2 * Time.deltaTime);
+        if (nuevaY > topHeight)
+        {
+            nuevaY = topHeight;
+        }
+        if (nuevaY < botHeight)
+        {
+            nuevaY = botHeight;
+        }
+        this.gameObject.transform.position = new Vector3(transform.position.x, nuevaY, transform.position.z);
     }
     float ConstraintPaddle()
     {
